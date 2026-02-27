@@ -76,7 +76,7 @@
                          :dispatch dispatch*)
                   (expand-lazily nexus))]
     (if (empty? (:actions ctx*))
-      (select-keys ctx* [:results :errors :queue :stack])
+      (select-keys ctx* [:results :errors :queue :stack :dispatch])
       (->> ctx*
            (execute-first nexus)
            (recur nexus dispatch*)))))
@@ -87,7 +87,7 @@
         interceptors (conjv interceptors {:id ::dispatch
                                           :phase :action-dispatch
                                           :before-dispatch (partial dispatch-serially nexus dispatch*)})]
-    (-> (nexus/run-interceptors {:system system :dispatch-data dispatch-data :actions actions}
+    (-> (nexus/run-interceptors {:system system :dispatch dispatch* :dispatch-data dispatch-data :actions actions}
                                 interceptors
                                 [:before-dispatch :after-dispatch])
         (dissoc :queue :stack))))
